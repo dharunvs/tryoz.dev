@@ -51,7 +51,11 @@ class IngestionPipeline:
         # loaded, chunked, or sent to the embedding provider.
         preflight = preflight_repository_source(source)
         return self.ingest_documents(
-            load_repository_source(source, preflight=preflight), source_id=source.id or source.name
+            load_repository_source(source, preflight=preflight),
+            source_id=source.id or source.name,
+            # Record the exact commit so citations and the catalog stay pinned.
+            resolved_commit=preflight.inventory.resolved_commit,
+            source_config={"url": str(source.url), "branch": source.branch},
         )
 
     def ingest_documents(

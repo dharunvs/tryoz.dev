@@ -54,7 +54,7 @@ export function DocsIndexedVisual() {
         <div className="bv-item">
           <div className="bv-check">✓</div>
           <span className="bv-label">Vector search, top 50</span>
-          <span className="bv-time">21ms</span>
+          <span className="bv-time">24ms</span>
         </div>
         <div className="bv-item">
           <div className="bv-check">✓</div>
@@ -64,7 +64,7 @@ export function DocsIndexedVisual() {
         <div className="bv-item">
           <div className="bv-check">✓</div>
           <span className="bv-label">Fuse with RRF</span>
-          <span className="bv-time">45ms</span>
+          <span className="bv-time">42ms</span>
         </div>
         <div className="bv-item">
           <div className="bv-check">✓</div>

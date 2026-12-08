@@ -262,7 +262,7 @@ function Retrieval() {
       <h2 id="versions">Version resolution</h2>
       <p>
         Without a version, the newest indexed release is used. Scoping matters: with three FastAPI versions indexed, an
-        unscoped search returns passages from the wrong version 69% of the time; scoped search returns none.
+        unscoped search returns passages from the wrong version 64% of the time; scoped search returns none.
       </p>
 
       <h2 id="good-queries">Good queries</h2>
@@ -325,10 +325,10 @@ function Evaluation() {
       <Definitions
         items={[
           ['Full-text only', 'Recall@5 75%, MRR 0.58, 11 ms'],
-          ['Vector only', 'Recall@5 90%, MRR 0.79, 21 ms'],
-          ['Hybrid (RRF)', 'Recall@5 88%, MRR 0.78, 45 ms'],
-          ['Hybrid + rerank', 'Recall@1 75%, Recall@5 92%, MRR 0.83, 849 ms'],
-          ['Version leakage', '69% wrong-version passages unscoped, 0% scoped'],
+          ['Vector only', 'Recall@5 90%, MRR 0.79, 24 ms'],
+          ['Hybrid (RRF)', 'Recall@5 88%, MRR 0.78, 42 ms'],
+          ['Hybrid + rerank', 'Recall@1 75%, Recall@5 92%, MRR 0.83, 803 ms'],
+          ['Version leakage', '64% wrong-version passages unscoped, 0% scoped'],
         ]}
       />
       <p>Latency is the median on CPU. Reranking is the step that lifts quality; fusion alone did not beat vector search on this corpus.</p>

@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import re
+
 from pydantic import BaseModel, Field
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
 from app.schemas.document import Document
+
+# Docs built with attr_list (e.g. newer FastAPI) end headings with an explicit
+# anchor: "Request Files { #request-files }". It is markup, not heading text.
+HEADING_ATTRIBUTES = re.compile(r"\s*\{\s*[#.][^{}]*\}\s*$")
 
 
 class CodeBlock(BaseModel):
@@ -69,7 +75,7 @@ class MarkdownStructuralParser:
                     inline = tokens[i + 1]
 
                     if inline.type == "inline":
-                        heading_text = inline.content.strip()
+                        heading_text = HEADING_ATTRIBUTES.sub("", inline.content).strip()
 
                 if heading_text:
                     heading_path = self._update_heading_path(

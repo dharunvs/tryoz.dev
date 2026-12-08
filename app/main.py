@@ -51,7 +51,12 @@ async def read_only_guard(request: Request, call_next):  # type: ignore[no-untyp
         and get_settings().read_only
     ):
         return JSONResponse({"detail": "This deployment is read-only."}, status_code=403)
-    return await call_next(request)
+    response = await call_next(request)
+    if request.url.path.startswith("/sources"):
+        # The same URL serves an HTML page or JSON depending on Accept; without
+        # Vary the browser hands the cached page to the page's own data fetch.
+        response.headers["Vary"] = "Accept"
+    return response
 
 
 def _site_index() -> FileResponse:

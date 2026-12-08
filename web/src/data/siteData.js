@@ -158,7 +158,7 @@ export const faqs = [
   },
   {
     question: "How good is the retrieval?",
-    answer: "On a 40-question FastAPI benchmark, hybrid search plus cross-encoder reranking finds the right page in the top 5 for 93% of questions (MRR 0.83). Scoping to a version removes wrong-version passages entirely: 69% to 0%.",
+    answer: "On a 40-question FastAPI benchmark, hybrid search plus cross-encoder reranking finds the right page in the top 5 for 93% of questions (MRR 0.83). Scoping to a version removes wrong-version passages entirely: 64% to 0%.",
   },
   {
     question: "Is Oz open source?",

@@ -4,9 +4,9 @@ import { SectionHeading } from './Layout';
 // 40 labelled questions over FastAPI 0.115.0 docs, CPU-only inference.
 const configurations = [
   { name: 'Full-text only', detail: 'Postgres tsvector', recall1: 48, recall5: 75, mrr: 0.58, latency: '11 ms' },
-  { name: 'Vector only', detail: 'pgvector, bge-small', recall1: 72, recall5: 90, mrr: 0.79, latency: '21 ms' },
-  { name: 'Hybrid', detail: 'RRF fusion', recall1: 70, recall5: 88, mrr: 0.775, latency: '45 ms' },
-  { name: 'Hybrid + rerank', detail: 'MiniLM cross-encoder', recall1: 75, recall5: 92, mrr: 0.829, latency: '849 ms', best: true },
+  { name: 'Vector only', detail: 'pgvector, bge-small', recall1: 72, recall5: 90, mrr: 0.79, latency: '24 ms' },
+  { name: 'Hybrid', detail: 'RRF fusion', recall1: 70, recall5: 88, mrr: 0.775, latency: '42 ms' },
+  { name: 'Hybrid + rerank', detail: 'MiniLM cross-encoder', recall1: 75, recall5: 92, mrr: 0.829, latency: '803 ms', best: true },
 ];
 
 const pipeline = [
@@ -73,9 +73,9 @@ export function BenchmarksSection() {
             <p>Share of top-5 passages from the wrong FastAPI version, with 0.95, 0.115 and 0.165 all indexed.</p>
             <div className="leak-row">
               <span>Unscoped search</span>
-              <strong className="leak-bad">69%</strong>
+              <strong className="leak-bad">64%</strong>
             </div>
-            <Bar value={69} />
+            <Bar value={64} />
             <div className="leak-row">
               <span>Oz, scoped to your version</span>
               <strong className="leak-good">0%</strong>

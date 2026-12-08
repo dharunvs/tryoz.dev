@@ -12,7 +12,7 @@ Both models run locally on ONNX.
 
 ## Version resolution
 
-Without a version, the newest indexed release is used. With three FastAPI versions indexed, unscoped search returns wrong-version passages 69% of the time; scoped search returns none.
+Without a version, the newest indexed release is used. With three FastAPI versions indexed, unscoped search returns wrong-version passages 64% of the time; scoped search returns none.
 
 ## Good queries
 

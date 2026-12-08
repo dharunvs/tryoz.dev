@@ -65,10 +65,10 @@ questions, each labelled with the doc page that answers it.
 
 | Configuration | Recall@1 | Recall@5 | MRR | p50 latency |
 |---|---:|---:|---:|---:|
-| Dense (vector only) | 72% | 90% | 0.790 | 21 ms |
+| Dense (vector only) | 72% | 90% | 0.790 | 24 ms |
 | Lexical (Postgres full-text only) | 48% | 75% | 0.580 | 11 ms |
-| Hybrid (dense + full-text, RRF) | 70% | 88% | 0.775 | 45 ms |
-| Hybrid + cross-encoder rerank | 75% | 92% | 0.829 | 849 ms |
+| Hybrid (dense + full-text, RRF) | 70% | 88% | 0.775 | 42 ms |
+| Hybrid + cross-encoder rerank | 75% | 92% | 0.829 | 803 ms |
 
 Latency is measured on CPU (WSL, 8 cores). Reranking costs about 0.8 s and buys +5 points of
 Recall@1. Fusion alone did not beat dense search on this corpus; the reranker is
@@ -79,7 +79,7 @@ search returns passages from the *wrong* version most of the time:
 
 | Search | Wrong-version passages |
 |---|---:|
-| Unscoped (all versions mixed) | 69% |
+| Unscoped (all versions mixed) | 64% |
 | Scoped to the requested version | 0% |
 
 

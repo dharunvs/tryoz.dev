@@ -156,3 +156,18 @@ def test_heading_replacement_at_same_level() -> None:
     assert sections[1].prose == "First content."
     assert sections[2].heading_path == ["Second"]
     assert sections[2].prose == "Second content."
+
+
+def test_heading_anchor_attributes_are_stripped() -> None:
+    parser = MarkdownStructuralParser()
+    document = make_document("""
+        # Request Files { #request-files }
+
+        ## Optional File Upload { #optional-file-upload }
+
+        Use `File(default=None)`.
+        """)
+
+    sections = parser.parse(document)
+
+    assert sections[-1].heading_path == ["Request Files", "Optional File Upload"]

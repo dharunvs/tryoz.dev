@@ -1,4 +1,4 @@
-import { footerGroups, navLinks } from '../data/siteData';
+import { footerGroups, githubURL, mcpURL, navLinks } from '../data/siteData';
 import { ParticleLogo } from './ParticleLogo';
 
 export function Logo() {
@@ -56,20 +56,13 @@ export function Footer({ cta = true }) {
             <Logo />
             <p>The documentation MCP server for AI coding agents.</p>
             <hr className="brand-divider" />
-            <form className="newsletter" onSubmit={(event) => event.preventDefault()}>
-              <label htmlFor="newsletter-email">Subscribe to our weekly newsletter for regular product updates, guides, and AI insights.</label>
-              <div className="newsletter-row">
-                <input id="newsletter-email" type="email" placeholder="Your email" />
-                <button type="submit">Submit</button>
-              </div>
-              <label className="check-row">
-                <input type="checkbox" />
-                <span>
-                  By submitting, you agree to our <a href="/terms-of-service">Terms of Service</a> and{' '}
-                  <a href="/privacy-policy">Privacy Policy</a>
-                </span>
-              </label>
-            </form>
+            <div className="newsletter">
+              <label>Connect your agent:</label>
+              <code className="footer-connect">claude mcp add --transport http oz {mcpURL}</code>
+              <p className="footer-oss">
+                Open source. <a href={githubURL}>Star or fork it on GitHub</a>.
+              </p>
+            </div>
           </div>
         </div>
 
