@@ -1,4 +1,4 @@
-# TryOZ: version-aware documentation search for coding agents
+# Oz (tryoz.dev): version-aware documentation search for coding agents
 
 Coding agents often get library APIs wrong because they answer from whichever
 version they saw in training. TryOZ indexes a library's docs at **pinned
@@ -6,11 +6,28 @@ versions** and serves the passages for the exact version you use, with a
 commit-pinned citation for every passage. You can use it from a web page, a
 REST API, or as an **MCP server** inside Claude Code, Cursor and other agents.
 
+This one repository holds everything: the retrieval engine, the MCP server, the
+evaluation, and the product site at [tryoz.dev](https://tryoz.dev).
+
+```bash
+claude mcp add --transport http oz https://tryoz.dev/mcp/
+```
+
 - **Hybrid retrieval**: pgvector cosine search plus Postgres full-text search, fused with reciprocal-rank fusion
 - **Cross-encoder reranking** of the top 30 fused candidates
 - **Version-aware**: each library version is its own snapshot (`fastapi@0.95.0`, `fastapi@0.115.0`, `fastapi@0.165.2`), with *latest* as the default
 - **Runs locally**: embeddings (`bge-small-en-v1.5`) and the reranker (`ms-marco-MiniLM-L-6-v2`) run in-process on ONNX, so no API key is needed
 - **Measured**: a 40-question eval set with Recall@k, MRR, latency and a cross-version leakage check
+
+## Repository layout
+
+| Path | What |
+| --- | --- |
+| `app/` | FastAPI app: retrieval, ingestion, MCP server, admin pages |
+| `web/` | Product site (Vite + React) |
+| `eval/` | Question set, evaluator, results |
+| `migrations/` | Alembic schema migrations |
+| `tests/` | Unit and end-to-end tests |
 
 ## Architecture
 
@@ -118,15 +135,25 @@ pip install -e '.[dev]'
 cp .env.example .env
 docker compose up -d postgres
 alembic upgrade head
+cd web && npm install && npm run build && cd ..
 uvicorn app.main:app --reload
 ```
 
 | Page | Path |
 | --- | --- |
-| Search playground | `/` |
+| Product site (landing, docs, contact) | `/`, `/docs`, `/contact` |
+| Search playground | `/playground` |
 | Source admin (add, sync, inspect runs) | `/admin` |
-| OpenAPI docs | `/docs` |
+| OpenAPI reference | `/api/docs` |
 | MCP endpoint | `/mcp/` |
+
+The site is a Vite + React app in [`web/`](web). FastAPI serves its build from
+`web/dist`; the Docker image builds it automatically. To work on it with hot reload
+(API calls are proxied to the backend on :8000):
+
+```bash
+cd web && npm install && npm run dev   # http://localhost:3000
+```
 
 ### REST API
 
@@ -154,7 +181,7 @@ never downloaded.
 ## Tests
 
 ```bash
-pytest            # 76 tests; the e2e suite starts its own pgvector container on :55433
+pytest            # 80 tests; the e2e suite starts its own pgvector container on :55433
 ```
 
 The end-to-end test runs migrations against a fresh pgvector database, ingests a

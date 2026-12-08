@@ -2,9 +2,10 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api.search import libraries_router
@@ -24,7 +25,21 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         yield
 
 
-app = FastAPI(title="TryOZ", version="0.2.0", lifespan=lifespan)
+app = FastAPI(
+    title="TryOZ",
+    version="0.2.0",
+    lifespan=lifespan,
+    # /docs belongs to the product site; the API reference lives under /api.
+    docs_url="/api/docs",
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
+)
+
+# The marketing site (web/) is a Vite single-page app: one index.html renders
+# every page from the URL path. It is built into web/dist.
+WEB_DIST = Path("web/dist")
+SITE_PAGES = ("/", "/docs", "/contact", "/privacy-policy", "/terms-of-service")
+PLAYGROUND = "app/static/search-playground.html"
 
 
 @app.middleware("http")
@@ -39,9 +54,29 @@ async def read_only_guard(request: Request, call_next):  # type: ignore[no-untyp
     return await call_next(request)
 
 
-@app.get("/", include_in_schema=False)
-def home_page() -> FileResponse:
-    return FileResponse("app/static/search-playground.html")
+def _site_index() -> FileResponse:
+    index = WEB_DIST / "index.html"
+    # Without a built site (plain API development) fall back to the playground.
+    return FileResponse(index if index.is_file() else PLAYGROUND)
+
+
+for _path in SITE_PAGES:
+    app.add_api_route(_path, _site_index, include_in_schema=False)
+
+
+@app.get("/docs/{section}", include_in_schema=False)
+def docs_section(section: str) -> FileResponse:
+    if section.endswith(".md"):
+        markdown = WEB_DIST / "docs" / Path(section).name
+        if not markdown.is_file():
+            raise HTTPException(status_code=404)
+        return FileResponse(markdown, media_type="text/markdown; charset=utf-8")
+    return _site_index()
+
+
+@app.get("/playground", include_in_schema=False)
+def playground_page() -> FileResponse:
+    return FileResponse(PLAYGROUND)
 
 
 @app.get("/admin", include_in_schema=False)
@@ -55,8 +90,8 @@ def add_source_page() -> FileResponse:
 
 
 @app.get("/search/playground", include_in_schema=False)
-def search_playground_page() -> FileResponse:
-    return FileResponse("app/static/search-playground.html")
+def legacy_playground_page() -> RedirectResponse:
+    return RedirectResponse("/playground", status_code=301)
 
 
 app.include_router(search_router)
@@ -64,6 +99,9 @@ app.include_router(libraries_router)
 app.include_router(sources_router)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 app.mount("/mcp", mcp_app)
+for _folder in ("assets", "images"):
+    if (WEB_DIST / _folder).is_dir():
+        app.mount(f"/{_folder}", StaticFiles(directory=WEB_DIST / _folder), name=f"site-{_folder}")
 
 
 @app.get("/health")
