@@ -16,6 +16,10 @@ from app.schemas.source import Source, SourceType
 
 
 DEFAULT_MAX_LOCAL_REPOSITORY_BYTES = 1 * 1024 * 1024 * 1024
+# Blobs at or below this size are fetched up front with the shallow clone.
+FETCH_BLOB_LIMIT = "1m"
+GIT_TIMEOUT_SECONDS = 45
+GIT_FETCH_TIMEOUT_SECONDS = 300
 
 
 class RepositorySourceError(RuntimeError):
@@ -216,12 +220,19 @@ def _resolve_revision(repo_url: str, requested_ref: str) -> str:
 
 
 def _clone_resolved_commit(repo_url: str, commit_sha: str, target_dir: Path) -> None:
-    """Blob-filtered, shallow fetch of an immutable revision."""
+    """Size-filtered, shallow fetch of an immutable revision.
+
+    Blobs up to the limit arrive in a single pack, so the inventory reads them
+    locally. Only larger blobs (images, binaries) are left on the remote and
+    fetched on demand; with ``blob:none`` every file needed its own round trip,
+    which was slow and failed on large repositories.
+    """
     _run_git(["init", "--quiet", str(target_dir)])
     _run_git(["remote", "add", "origin", repo_url], cwd=target_dir)
     _run_git(
-        ["fetch", "--quiet", "--depth", "1", "--filter=blob:none", "origin", commit_sha],
+        ["fetch", "--quiet", "--depth", "1", f"--filter=blob:limit={FETCH_BLOB_LIMIT}", "origin", commit_sha],
         cwd=target_dir,
+        timeout=GIT_FETCH_TIMEOUT_SECONDS,
     )
     _run_git(["read-tree", "FETCH_HEAD"], cwd=target_dir)
     actual = _run_git(["rev-parse", "FETCH_HEAD"], cwd=target_dir).stdout.strip().lower()
@@ -391,11 +402,11 @@ def _ensure_local_repository_is_within_limit(repo_url: str, maximum: int) -> Non
 
 
 def _run_git(
-    args: list[str], *, cwd: Path | None = None, text: bool = True
+    args: list[str], *, cwd: Path | None = None, text: bool = True, timeout: int = GIT_TIMEOUT_SECONDS
 ) -> subprocess.CompletedProcess[str] | subprocess.CompletedProcess[bytes]:
     try:
         return subprocess.run(
-            ["git", *args], cwd=cwd, check=True, capture_output=True, text=text, timeout=45
+            ["git", *args], cwd=cwd, check=True, capture_output=True, text=text, timeout=timeout
         )
     except subprocess.TimeoutExpired as exc:
         raise RepositorySourceError("Repository Git operation timed out.") from exc

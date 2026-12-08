@@ -20,7 +20,7 @@ from app.config import get_settings
 from app.db.models import ChunkRecord, IngestionProgressEvent, IngestionRun, RepositoryPreflight, SourceRecord, SourceSyncManifest
 from app.db.repository import ChunkRepository
 from app.db.session import SessionLocal, get_session
-from app.ingestion.embedder import OpenAIEmbedder
+from app.ingestion.embedder import build_embedder
 from app.ingestion.pipeline import IngestionCancelled, IngestionPipeline
 from app.ingestion.sources.repository import RepositorySourceError, load_repository_source, preflight_repository_source
 from app.ingestion.sources.preflight import PreflightLimitExceeded
@@ -498,7 +498,7 @@ def _run_sync(run_id: str) -> None:
                 session.add(IngestionProgressEvent(run_id=run.id, stage="cancelled", message=run.message))
                 session.commit()
                 return
-            pipeline = IngestionPipeline(ChunkRepository(session), OpenAIEmbedder(get_settings()))
+            pipeline = IngestionPipeline(ChunkRepository(session), build_embedder(get_settings()))
             _record_progress(session, run, "embedding", "Chunking and embedding documents")
             report = pipeline.ingest_documents(
                 documents,

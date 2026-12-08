@@ -1,138 +1,169 @@
-# tryoz
+# TryOZ: version-aware documentation search for coding agents
 
-Project scaffold for TryOZ.
+Coding agents often get library APIs wrong because they answer from whichever
+version they saw in training. TryOZ indexes a library's docs at **pinned
+versions** and serves the passages for the exact version you use, with a
+commit-pinned citation for every passage. You can use it from a web page, a
+REST API, or as an **MCP server** inside Claude Code, Cursor and other agents.
 
-## Current MVP: hybrid retrieval
+- **Hybrid retrieval**: pgvector cosine search plus Postgres full-text search, fused with reciprocal-rank fusion
+- **Cross-encoder reranking** of the top 30 fused candidates
+- **Version-aware**: each library version is its own snapshot (`fastapi@0.95.0`, `fastapi@0.115.0`, `fastapi@0.165.2`), with *latest* as the default
+- **Runs locally**: embeddings (`bge-small-en-v1.5`) and the reranker (`ms-marco-MiniLM-L-6-v2`) run in-process on ONNX, so no API key is needed
+- **Measured**: a 40-question eval set with Recall@k, MRR, latency and a cross-version leakage check
 
-The retrieval path stores documentation chunks and embeddings in Postgres + pgvector.
-`/search` combines dense vector results with PostgreSQL full-text search using
-reciprocal-rank fusion, returning source links and heading paths.
+## Architecture
 
-```bash
-uv sync --extra dev
-cp .env.example .env # set OPENAI_API_KEY and, if needed, EMBEDDING_DIMENSIONS
-docker compose up -d postgres
-uv run alembic upgrade head
-uv run uvicorn app.main:app --reload
+```mermaid
+flowchart LR
+    subgraph Ingestion
+        G[Git repo @ tag] -->|partial clone, preflight,\ncommit pin| P[Markdown parser\nheading-aware chunks]
+        P --> E[bge-small embeddings]
+        E --> DB[(Postgres\npgvector + tsvector)]
+    end
+    subgraph Query
+        Q[query + library + version] --> R{resolve version}
+        R --> D[dense top-50]
+        R --> L[full-text top-50]
+        D --> F[RRF fusion]
+        L --> F
+        F --> X[cross-encoder rerank top-30]
+        X --> O[passages + pinned GitHub links]
+    end
+    DB --> D
+    DB --> L
+    O --> API[REST /search]
+    O --> MCP[MCP search_docs]
+    O --> UI[Web playground]
 ```
 
-The application and Alembic load `.env` automatically. Existing environment
-variables take precedence over values in `.env`. Set `EMBEDDING_DIMENSIONS` before
-the first migration; it must match the embedding provider output and the database
-vector column cannot be resized without a migration.
+Every version is an atomic snapshot: a re-ingest replaces all of a source's
+chunks in one transaction, and a sync manifest ensures that deleted or renamed
+files cannot leave stale chunks behind.
 
-Call `GET /search?query=how%20do%20dependencies%20work`. Ingest a repository with:
+## Results
+
+Corpus: FastAPI docs at `0.115.0` (commit `40e33e4`, 3,135 chunks). There are 40
+questions, each labelled with the doc page that answers it.
+
+| Configuration | Recall@1 | Recall@5 | MRR | p50 latency |
+|---|---:|---:|---:|---:|
+| Dense (vector only) | 72% | 90% | 0.790 | 21 ms |
+| Lexical (Postgres full-text only) | 48% | 75% | 0.580 | 11 ms |
+| Hybrid (dense + full-text, RRF) | 70% | 88% | 0.775 | 45 ms |
+| Hybrid + cross-encoder rerank | 75% | 92% | 0.829 | 849 ms |
+
+Latency is measured on CPU (WSL, 8 cores). Reranking costs about 0.8 s and buys +5 points of
+Recall@1. Fusion alone did not beat dense search on this corpus; the reranker is
+what lifts it. That is why reranking is on by default and can be turned off per request.
+
+**Why version scoping matters.** With three FastAPI versions indexed, an unscoped
+search returns passages from the *wrong* version most of the time:
+
+| Search | Wrong-version passages |
+|---|---:|
+| Unscoped (all versions mixed) | 69% |
+| Scoped to the requested version | 0% |
+
+
+Reproduce with `python -m eval.evaluate --compare` (writes `eval/RESULTS.md`).
+
+## Use it from your agent (MCP)
+
+Two tools are exposed: `list_libraries` and `search_docs(query, library, version?, limit?)`.
+
+**Claude Code**
 
 ```bash
-uv run python scripts/ingest_source.py https://github.com/fastapi/fastapi \
-  --name fastapi --branch 0.115.0 \
-  --expected-commit 40e33e492dbf4af6172997f4e3238a32e56cbe26 \
+claude mcp add --transport http tryoz http://localhost:8000/mcp/
+```
+
+**Cursor / Windsurf / any MCP client** (`mcp.json`)
+
+```json
+{ "mcpServers": { "tryoz": { "url": "http://localhost:8000/mcp/" } } }
+```
+
+**stdio** (no server needed, reads the same database)
+
+```json
+{ "mcpServers": { "tryoz": { "command": "python", "args": ["-m", "app.mcp.server"], "cwd": "/path/to/tryoz" } } }
+```
+
+Then ask your agent something like *"Using fastapi 0.95.0 docs, how do I declare a
+dependency with yield?"*
+
+## Run it
+
+**Docker (app + pgvector, models baked in)**
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+# index a version (about 4 minutes per FastAPI version on 8 cores)
+docker compose -f docker-compose.prod.yml exec app python -m scripts.ingest_source \
+  https://github.com/fastapi/fastapi --name fastapi --id fastapi@0.115.0 \
+  --branch 0.115.0 --expected-commit 40e33e492dbf4af6172997f4e3238a32e56cbe26 \
   --include-glob 'docs/en/docs/**/*.md'
+open http://localhost:8000
 ```
 
-The ingestion pipeline parses Markdown into heading-aware prose and code chunks,
-embeds those chunks in batches, and atomically replaces the complete source
-snapshot. A source sync manifest records the latest indexed document paths, so
-deleted and renamed files cannot leave stale chunks behind.
-Reranking and MCP are deliberately deferred.
+`READ_ONLY=true` (the default in the prod compose file) lets visitors search and
+use MCP but blocks them from adding or syncing sources.
 
-## Supported `repo_url` source contract
-
-Repository ingestion currently supports `repo_url` sources only. The CLI maps
-its fields as follows:
-
-| Field | Required | Contract |
-| --- | --- | --- |
-| `url` | Yes | A valid Git URL (HTTPS or `file://` for local tests). |
-| `name` | Yes | Non-blank display/framework name. |
-| `id` | No | Non-blank stable source identifier; defaults to `name`. |
-| `branch` | No | Non-blank Git branch or tag; defaults to `master`. |
-| `version` | No | Full 40-character Git commit SHA. When set, checkout must match exactly. The CLI exposes this as `--expected-commit`. |
-| `include_globs` | No | One or more non-blank, repository-relative patterns. Defaults to `**/*.md` and `**/*.mdx`. |
-| `exclude_globs` | No | Repository-relative patterns removed after includes are collected. |
-
-Absolute and parent-directory glob patterns are rejected. Branch, version, and
-glob options are incompatible with non-`repo_url` source types.
-
-A successful ingest prints five counts: `discovered` documents, indexed
-documents, indexed chunks, `skipped` documents with no indexable chunks, and
-`failed` documents. On success `failed=0`; a source, embedding, or persistence
-failure produces no success report. Snapshot replacement is idempotent: a
-successful re-ingest replaces every chunk for the source ID, updates its sync
-manifest, and removes documents absent from the new snapshot in the same
-transaction.
-
-## Repository preflights
-
-Repository selection is immutable and reviewable. `POST /sources/preflights`
-returns a persisted report with a resolved commit, selected blob IDs, decisions,
-limits, and a SHA-256 `manifest_digest`. Start a sync with
-`POST /sources/{source_id}/syncs` and `{"preflight_id":"..."}`. A report that
-exceeds limits must first be explicitly approved at
-`POST /sources/preflights/{preflight_id}/approve`; ingestion then verifies the
-stored paths, modes, sizes, and blob IDs at that exact commit before reading
-content. Citations are pinned to the commit rather than a moving branch.
-
-## Verification
-
-The end-to-end test starts an isolated `pgvector/pgvector:pg16` container on port
-55432, runs `alembic upgrade head`, creates a tiny local Git repository, ingests
-it with a deterministic test embedder, and verifies the real `/search` endpoint.
-Docker must be running:
+**Local development**
 
 ```bash
-uv run pytest tests/test_search_e2e.py
-```
-
-GitHub Actions runs that same suite, so migrations are exercised against a fresh
-pgvector database on every change.
-
-### Manual real-provider smoke test
-
-With Docker running, use a disposable local database and a real OpenAI-compatible
-embedding key. The embedding dimension must match the selected model.
-
-```bash
-export OPENAI_API_KEY='...'
-export EMBEDDING_MODEL='text-embedding-3-small'
-export EMBEDDING_DIMENSIONS=1536
+python -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+cp .env.example .env
 docker compose up -d postgres
-uv run alembic upgrade head
-uv run python scripts/ingest_source.py https://github.com/fastapi/fastapi \
-  --name fastapi --branch 0.115.0 \
-  --expected-commit 40e33e492dbf4af6172997f4e3238a32e56cbe26 \
-  --include-glob 'docs/en/docs/**/*.md'
+alembic upgrade head
+uvicorn app.main:app --reload
 ```
 
-Start the server in another terminal with `uv run uvicorn app.main:app --reload`,
-then run:
+| Page | Path |
+| --- | --- |
+| Search playground | `/` |
+| Source admin (add, sync, inspect runs) | `/admin` |
+| OpenAPI docs | `/docs` |
+| MCP endpoint | `/mcp/` |
+
+### REST API
 
 ```bash
-curl -G http://127.0.0.1:8000/search --data-urlencode 'query=dependencies'
+curl -G localhost:8000/libraries
+curl -G localhost:8000/search --data-urlencode 'query=background tasks' \
+  -d library=fastapi -d version=0.95.0 -d mode=hybrid -d rerank=true
 ```
 
-Confirm the response contains FastAPI documentation chunks, then stop the local
-database with `docker compose down` when finished. Never commit the API key.
+`mode` is one of `hybrid`, `dense` or `lexical`. `version` accepts a tag (`0.115.0`
+or `v0.115.0`) or a commit prefix of at least 7 characters. Leave it out to get the newest
+indexed version. If you ask for an unknown version, the 404 lists the versions that
+are available.
 
-## Retrieval-quality evaluation
+## Ingestion safeguards
 
-The initial benchmark corpus is FastAPI `0.115.0`, fixed to commit
-`40e33e492dbf4af6172997f4e3238a32e56cbe26`. The checked-in question set names
-the expected Markdown path (and, where useful, its heading) for each query.
-After ingesting that exact corpus, run the evaluator with the same embedding
-provider used for ingestion:
+Repository selection is reviewable and pinned. `POST /sources/preflights`
+returns a persisted report covering the resolved commit, the selected blob IDs,
+size limits and a SHA-256 manifest digest. A sync verifies those exact blobs at
+that exact commit before reading any content, so citations always point to a
+commit rather than a moving branch. Oversized repositories need explicit
+approval. Fetches use a partial clone (`blob:limit=1m`), so large binaries are
+never downloaded.
+
+## Tests
 
 ```bash
-uv run python eval/evaluate.py --source-id fastapi
+pytest            # 76 tests; the e2e suite starts its own pgvector container on :55433
 ```
 
-It writes a machine-readable report to `eval/reports/fastapi-current.json` and
-fails when Recall@5 falls below the checked-in `0.80` regression threshold. To
-intentionally refresh the baseline after reviewing a retrieval change, use:
+The end-to-end test runs migrations against a fresh pgvector database, ingests a
+tiny local Git repository and queries the real `/search` endpoint. GitHub
+Actions runs the same suite on every change.
 
-```bash
-uv run python eval/evaluate.py --source-id fastapi --write-baseline
-```
+## Configuration
 
-The baseline records the corpus revision, evaluator settings, and per-question
-outcomes; do not refresh it for an unpinned source revision.
+See [`.env.example`](.env.example). The key settings are `EMBEDDING_PROVIDER`
+(`local` or `openai`, where `openai` means any OpenAI-compatible endpoint, including
+Ollama), `EMBEDDING_DIMENSIONS` (set it before the first migration),
+`RERANKER_ENABLED`, `READ_ONLY` and `MCP_ALLOWED_HOSTS`.

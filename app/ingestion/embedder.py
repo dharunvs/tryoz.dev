@@ -29,6 +29,76 @@ class EmbeddingResponseError(EmbeddingError):
     """The embedding provider returned an invalid response."""
 
 
+class LocalEmbedder:
+    """In-process ONNX embeddings via fastembed; no network calls after model download.
+
+    Models are cached per name for the life of the process because loading one
+    takes seconds and holds a few hundred megabytes of memory.
+    """
+
+    _models: dict[str, object] = {}
+
+    def __init__(self, settings: Settings) -> None:
+        self._settings = settings
+
+    def _model(self):  # type: ignore[no-untyped-def]
+        name = self._settings.embedding_model
+        model = self._models.get(name)
+        if model is None:
+            try:
+                from fastembed import TextEmbedding
+            except ImportError as error:
+                raise EmbeddingConfigurationError(
+                    "EMBEDDING_PROVIDER=local requires the 'fastembed' package."
+                ) from error
+            try:
+                model = TextEmbedding(model_name=name)
+            except Exception as error:  # fastembed raises plain ValueError/OSError
+                raise EmbeddingConfigurationError(
+                    f"Could not load local embedding model '{name}'."
+                ) from error
+            self._models[name] = model
+        return model
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        return self._validate(list(self._model().embed(list(texts))), len(texts))
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._validate(list(self._model().query_embed(text)), 1)[0]
+
+    def _validate(self, vectors: list[object], expected_count: int) -> list[list[float]]:
+        embeddings = [[float(value) for value in vector] for vector in vectors]  # type: ignore[attr-defined]
+        if len(embeddings) != expected_count or any(
+            len(embedding) != self._settings.embedding_dimensions for embedding in embeddings
+        ):
+            raise EmbeddingResponseError(
+                "Local embedding model output does not match EMBEDDING_DIMENSIONS."
+            )
+        return embeddings
+
+
+def build_embedder(settings: Settings) -> Embedder:
+    """Return the embedding provider selected by EMBEDDING_PROVIDER."""
+    if settings.embedding_provider == "local":
+        return LocalEmbedder(settings)
+    return OpenAIEmbedder(settings)
+
+
+def embed_query(embedder: Embedder, text: str) -> list[float]:
+    """Embed a search query, using a provider's query-specific path when it has one."""
+    query_embed = getattr(embedder, "embed_query", None)
+    if callable(query_embed):
+        return query_embed(text)
+    embeddings = embedder.embed([text])
+    if len(embeddings) != 1:
+        raise EmbeddingResponseError(
+            "Embedding provider returned an unexpected number of vectors."
+        )
+    return embeddings[0]
+
+
 class OpenAIEmbedder:
     """Small synchronous client for OpenAI-compatible embeddings endpoints."""
 

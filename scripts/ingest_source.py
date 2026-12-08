@@ -8,8 +8,9 @@ import sys
 from app.config import get_settings
 from app.db.repository import ChunkRepository
 from app.db.errors import PersistenceWriteError
+from app.db.models import SourceRecord
 from app.db.session import SessionLocal
-from app.ingestion.embedder import OpenAIEmbedder
+from app.ingestion.embedder import build_embedder
 from app.ingestion.pipeline import IngestionPipeline
 from app.schemas.source import Source, SourceType
 
@@ -50,9 +51,10 @@ def main(argv: list[str] | None = None) -> int:
         with SessionLocal() as session:
             pipeline = IngestionPipeline(
                 repository=ChunkRepository(session),
-                embedder=OpenAIEmbedder(get_settings()),
+                embedder=build_embedder(get_settings()),
             )
             report = pipeline.ingest_repository(source)
+            register_source(session, source)
     except PersistenceWriteError as error:
         print(f"Ingestion persistence failed: {error}", file=sys.stderr)
         return 1
@@ -65,6 +67,24 @@ def main(argv: list[str] | None = None) -> int:
         f"failed={report.documents_failed}."
     )
     return 0
+
+
+def register_source(session, source: Source) -> None:  # type: ignore[no-untyped-def]
+    """Save the source so the catalog, API and UI can list it."""
+    session.merge(
+        SourceRecord(
+            id=source.id,
+            name=source.name,
+            type=source.type.value,
+            url=str(source.url),
+            branch=source.branch,
+            version=source.version,
+            include_globs=source.include_globs,
+            exclude_globs=source.exclude_globs,
+            selection_policy={},
+        )
+    )
+    session.commit()
 
 
 if __name__ == "__main__":

@@ -134,7 +134,7 @@ class ChunkRecord(Base):
     search_vector: Mapped[object] = mapped_column(
         TSVECTOR,
         Computed(
-            "to_tsvector('simple', coalesce(heading_path::text, '') || ' ' || content)",
+            "to_tsvector('english', coalesce(heading_path::text, '') || ' ' || content)",
             persisted=True,
         ),
         nullable=False,

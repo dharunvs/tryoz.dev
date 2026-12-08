@@ -22,7 +22,7 @@ def test_ingest_cli_reports_persistence_failure_and_returns_nonzero(
 
     monkeypatch.setattr(ingest_source, "SessionLocal", FakeSession)
     monkeypatch.setattr(ingest_source, "IngestionPipeline", FailingPipeline)
-    monkeypatch.setattr(ingest_source, "OpenAIEmbedder", lambda _settings: object())
+    monkeypatch.setattr(ingest_source, "build_embedder", lambda _settings: object())
     monkeypatch.setattr(ingest_source, "get_settings", lambda: object())
 
     exit_code = ingest_source.main([

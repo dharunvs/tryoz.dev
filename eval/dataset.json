@@ -30,6 +30,22 @@
     {"id": "proxy", "query": "How do I configure FastAPI when it is deployed behind a reverse proxy?", "expected_path": "docs/en/docs/advanced/behind-a-proxy.md", "expected_heading": "Behind a Proxy"},
     {"id": "docs-assets", "query": "How do I self-host Swagger UI and ReDoc static assets?", "expected_path": "docs/en/docs/how-to/custom-docs-ui-assets.md", "expected_heading": "Custom Docs UI Static Assets (Self-Hosting)"},
     {"id": "additional-responses", "query": "How do I document additional OpenAPI responses for a path operation?", "expected_path": "docs/en/docs/advanced/additional-responses.md", "expected_heading": "Additional Responses in OpenAPI"},
-    {"id": "http-errors", "query": "How do I raise an HTTPException from a path operation?", "expected_path": "docs/en/docs/tutorial/handling-errors.md", "expected_heading": "Handling Errors"}
+    {"id": "http-errors", "query": "How do I raise an HTTPException from a path operation?", "expected_path": "docs/en/docs/tutorial/handling-errors.md", "expected_heading": "Handling Errors"},
+    {"id": "dependencies-yield", "query": "How do I open a database session in a dependency and close it after the response is sent?", "expected_path": "docs/en/docs/tutorial/dependencies/dependencies-with-yield.md"},
+    {"id": "class-dependencies", "query": "Can I use a class instead of a function as a dependency?", "expected_path": "docs/en/docs/tutorial/dependencies/classes-as-dependencies.md"},
+    {"id": "global-dependencies", "query": "How do I apply a dependency to every route in the application?", "expected_path": "docs/en/docs/tutorial/dependencies/global-dependencies.md"},
+    {"id": "query-validation", "query": "How do I set a minimum and maximum length on a query string parameter?", "expected_path": "docs/en/docs/tutorial/query-params-str-validations.md"},
+    {"id": "path-numeric", "query": "How do I require a path parameter to be greater than zero?", "expected_path": "docs/en/docs/tutorial/path-params-numeric-validations.md"},
+    {"id": "form-data", "query": "How do I read fields submitted from an HTML form instead of JSON?", "expected_path": "docs/en/docs/tutorial/request-forms.md"},
+    {"id": "status-code", "query": "How do I make an endpoint return 201 Created by default?", "expected_path": "docs/en/docs/tutorial/response-status-code.md"},
+    {"id": "nested-models", "query": "How do I accept a list of nested objects inside a request body model?", "expected_path": "docs/en/docs/tutorial/body-nested-models.md"},
+    {"id": "partial-update", "query": "How do I support partial updates with PATCH so unset fields are not overwritten?", "expected_path": "docs/en/docs/tutorial/body-updates.md"},
+    {"id": "static-files", "query": "How do I serve a directory of images, CSS and JavaScript files?", "expected_path": "docs/en/docs/tutorial/static-files.md"},
+    {"id": "response-cookies", "query": "How do I set a cookie on the response?", "expected_path": "docs/en/docs/advanced/response-cookies.md"},
+    {"id": "http-basic", "query": "How do I protect an endpoint with HTTP Basic username and password authentication?", "expected_path": "docs/en/docs/advanced/security/http-basic-auth.md"},
+    {"id": "oauth2-scopes", "query": "How do I restrict endpoints to tokens that carry specific permissions or scopes?", "expected_path": "docs/en/docs/advanced/security/oauth2-scopes.md"},
+    {"id": "templates", "query": "How do I render Jinja2 HTML templates?", "expected_path": "docs/en/docs/advanced/templates.md"},
+    {"id": "server-workers", "query": "How do I run multiple worker processes in production?", "expected_path": "docs/en/docs/deployment/server-workers.md"},
+    {"id": "generate-clients", "query": "How can I generate a TypeScript client SDK from my API?", "expected_path": "docs/en/docs/advanced/generate-clients.md"}
   ]
 }

@@ -9,8 +9,8 @@
 </head>
 <body>
   <header class="topbar"><div class="brand"><i class="mark"></i>TryOZ</div><button class="user" aria-label="User menu">U</button></header>
-  <div class="shell"><aside><div class="nav-title">SOURCES</div><a class="nav-link active" href="/">All sources</a><div class="nav-space"></div><div class="nav-title">SEARCH</div><a class="nav-link" href="/search/playground">Playground</a></aside>
-    <main><a class="breadcrumb" href="/" aria-label="Back to sources">← <span>Sources</span> / Add source</a><h1>Add a documentation source</h1><p class="intro">Index a Git repository so its documentation is searchable by your agents.</p>
+  <div class="shell"><aside><div class="nav-title">SOURCES</div><a class="nav-link active" href="/admin">All sources</a><div class="nav-space"></div><div class="nav-title">SEARCH</div><a class="nav-link" href="/search/playground">Playground</a></aside>
+    <main><a class="breadcrumb" href="/admin" aria-label="Back to sources">← <span>Sources</span> / Add source</a><h1>Add a documentation source</h1><p class="intro">Index a Git repository so its documentation is searchable by your agents.</p>
       <form class="form-card" id="source-form" novalidate>
         <div class="field"><label for="url">Repository URL <span class="required">*</span></label><input required id="url" name="url" type="url" autocomplete="url" placeholder="https://github.com/owner/repository"><p class="hint">Use a public HTTP(S) Git repository. URLs containing credentials are not accepted.</p></div>
         <div class="two-col"><div class="field"><label for="name">Display name <span class="required">*</span></label><input required id="name" name="name" placeholder="FastAPI"></div><div class="field"><label for="source-id">Source ID</label><input id="source-id" name="id" placeholder="fastapi"><p class="hint">Defaults to display name.</p></div></div>
@@ -21,7 +21,7 @@
         <div class="validation hidden" id="validation" role="status"><span class="check">✓</span><span id="validation-text">Repository preflight is ready.</span></div>
         <div id="preflight-report"></div><label class="hidden" id="approval-confirm"><input type="checkbox" id="approval-check"> I understand this approval applies only to this immutable manifest.</label>
         <p class="error hidden" id="form-error" role="alert"></p>
-        <div class="actions"><a class="button" href="/">Cancel</a><button class="button" type="button" id="validate">Validate repository</button><button class="button primary" type="submit" id="start" disabled>Start sync</button></div>
+        <div class="actions"><a class="button" href="/admin">Cancel</a><button class="button" type="button" id="validate">Validate repository</button><button class="button primary" type="submit" id="start" disabled>Start sync</button></div>
       </form>
     </main>
   </div>

@@ -1,5 +1,6 @@
 """Persistence and nearest-neighbor queries for documentation chunks."""
 
+import re
 from collections.abc import Sequence
 
 from sqlalchemy import delete, func, select
@@ -12,6 +13,9 @@ from app.schemas.chunk import Chunk
 from app.schemas.document import Document
 from app.schemas.search import SearchResult
 from app.retrieval.filters import source_scope
+
+
+MAX_QUERY_TERMS = 32
 
 
 class ChunkRepository:
@@ -44,8 +48,15 @@ class ChunkRepository:
         ]
 
     def search_by_text(self, query: str, limit: int, source_id: str | None = None) -> list[SearchResult]:
-        """Return chunks matching a user-friendly PostgreSQL FTS query."""
-        text_query = func.websearch_to_tsquery("simple", query)
+        """Return chunks matching any query term, ranked by how well they cover it.
+
+        Natural-language questions rarely have every word in one passage, so terms
+        are OR-ed; the English config stems them and drops stop words.
+        """
+        terms = list(dict.fromkeys(re.findall(r"[A-Za-z0-9]+", query.lower())))[:MAX_QUERY_TERMS]
+        if not terms:
+            return []
+        text_query = func.to_tsquery("english", " | ".join(terms))
         rank = func.ts_rank_cd(ChunkRecord.search_vector, text_query).label("rank")
         statement = select(ChunkRecord, rank).where(ChunkRecord.search_vector.op("@@")(text_query))
         predicate = source_scope(source_id)
