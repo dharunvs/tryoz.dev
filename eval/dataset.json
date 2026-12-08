@@ -1,0 +1,35 @@
+{
+  "repository": {
+    "name": "fastapi/fastapi",
+    "url": "https://github.com/fastapi/fastapi",
+    "ref": "0.115.0",
+    "commit": "40e33e492dbf4af6172997f4e3238a32e56cbe26",
+    "include_glob": "docs/en/docs/**/*.md"
+  },
+  "questions": [
+    {"id": "dependencies", "query": "How do I declare and use a dependency with Depends?", "expected_path": "docs/en/docs/tutorial/dependencies/index.md", "expected_heading": "Dependencies"},
+    {"id": "request-body", "query": "How do I define a Pydantic model for a JSON request body?", "expected_path": "docs/en/docs/tutorial/body.md", "expected_heading": "Request Body"},
+    {"id": "websockets", "query": "How can a FastAPI endpoint accept WebSocket connections?", "expected_path": "docs/en/docs/advanced/websockets.md", "expected_heading": "WebSockets"},
+    {"id": "dependency-overrides", "query": "How do I override dependencies during tests?", "expected_path": "docs/en/docs/advanced/testing-dependencies.md", "expected_heading": "Testing Dependencies with Overrides"},
+    {"id": "docker", "query": "How do I run a FastAPI application in a Docker container?", "expected_path": "docs/en/docs/deployment/docker.md", "expected_heading": "FastAPI in Containers - Docker"},
+    {"id": "custom-openapi", "query": "How can I customize or extend the generated OpenAPI schema?", "expected_path": "docs/en/docs/how-to/extending-openapi.md", "expected_heading": "Extending OpenAPI"},
+    {"id": "jwt", "query": "How do I implement OAuth2 password flow with JWT bearer tokens?", "expected_path": "docs/en/docs/tutorial/security/oauth2-jwt.md", "expected_heading": "OAuth2 with Password (and hashing), Bearer with JWT tokens"},
+    {"id": "bigger-apps", "query": "How should I organize a larger FastAPI application across multiple files?", "expected_path": "docs/en/docs/tutorial/bigger-applications.md", "expected_heading": "Bigger Applications - Multiple Files"},
+    {"id": "custom-response", "query": "How do I return HTML, streams, files, or another custom response type?", "expected_path": "docs/en/docs/advanced/custom-response.md", "expected_heading": "Custom Response - HTML, Stream, File, others"},
+    {"id": "lifespan", "query": "How do I run startup and shutdown logic with a lifespan handler?", "expected_path": "docs/en/docs/advanced/events.md", "expected_heading": "Lifespan Events"},
+    {"id": "background-tasks", "query": "How do I schedule work after returning a response?", "expected_path": "docs/en/docs/tutorial/background-tasks.md", "expected_heading": "Background Tasks"},
+    {"id": "cors", "query": "How do I configure CORS allowed origins for my API?", "expected_path": "docs/en/docs/tutorial/cors.md", "expected_heading": "CORS (Cross-Origin Resource Sharing)"},
+    {"id": "response-model", "query": "How do I declare a response_model and filter returned data?", "expected_path": "docs/en/docs/tutorial/response-model.md", "expected_heading": "Response Model - Return Type"},
+    {"id": "uploads", "query": "How do I receive uploaded files using UploadFile?", "expected_path": "docs/en/docs/tutorial/request-files.md", "expected_heading": "Request Files"},
+    {"id": "async-tests", "query": "How do I write async tests with HTTPX and pytest for FastAPI?", "expected_path": "docs/en/docs/advanced/async-tests.md", "expected_heading": "Async Tests"},
+    {"id": "settings", "query": "How do I load application settings from environment variables?", "expected_path": "docs/en/docs/advanced/settings.md", "expected_heading": "Settings and Environment Variables"},
+    {"id": "testclient", "query": "How can I test a FastAPI app with TestClient?", "expected_path": "docs/en/docs/reference/testclient.md", "expected_heading": "Test Client - `TestClient`"},
+    {"id": "sub-apps", "query": "How do I mount a sub-application under a path?", "expected_path": "docs/en/docs/advanced/sub-applications.md", "expected_heading": "Sub Applications - Mounts"},
+    {"id": "sql", "query": "What is the recommended approach for using a SQL database with FastAPI?", "expected_path": "docs/en/docs/tutorial/sql-databases.md", "expected_heading": "SQL (Relational) Databases"},
+    {"id": "middleware", "query": "How do I add custom HTTP middleware?", "expected_path": "docs/en/docs/tutorial/middleware.md", "expected_heading": "Middleware"},
+    {"id": "proxy", "query": "How do I configure FastAPI when it is deployed behind a reverse proxy?", "expected_path": "docs/en/docs/advanced/behind-a-proxy.md", "expected_heading": "Behind a Proxy"},
+    {"id": "docs-assets", "query": "How do I self-host Swagger UI and ReDoc static assets?", "expected_path": "docs/en/docs/how-to/custom-docs-ui-assets.md", "expected_heading": "Custom Docs UI Static Assets (Self-Hosting)"},
+    {"id": "additional-responses", "query": "How do I document additional OpenAPI responses for a path operation?", "expected_path": "docs/en/docs/advanced/additional-responses.md", "expected_heading": "Additional Responses in OpenAPI"},
+    {"id": "http-errors", "query": "How do I raise an HTTPException from a path operation?", "expected_path": "docs/en/docs/tutorial/handling-errors.md", "expected_heading": "Handling Errors"}
+  ]
+}

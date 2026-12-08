@@ -1,0 +1,4 @@
+# Added by Journey
+[mcp_servers.journey]
+command = "journey"
+args = ["mcp"]

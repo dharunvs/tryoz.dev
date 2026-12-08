@@ -1,0 +1,14 @@
+{
+  "repository": {
+    "name": "fastapi/fastapi",
+    "url": "https://github.com/fastapi/fastapi",
+    "ref": "0.115.0",
+    "commit": "40e33e492dbf4af6172997f4e3238a32e56cbe26",
+    "include_glob": "docs/en/docs/**/*.md"
+  },
+  "question_count": 24,
+  "pass_thresholds": {
+    "recall_at_5": 0.8
+  },
+  "notes": "Initial regression gate. Refresh with eval/evaluate.py --write-baseline only after reviewing a run against the pinned corpus."
+}
