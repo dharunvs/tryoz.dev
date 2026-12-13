@@ -19,7 +19,7 @@ The public server indexes FastAPI 0.95.0, 0.115.0 and 0.165.2. Call `list_librar
 ## Run your own
 
 ```bash
-git clone https://github.com/dharunvs/tryoz
-cd tryoz
+git clone https://github.com/dharunvs/tryoz.dev
+cd tryoz.dev
 docker compose -f docker-compose.prod.yml up -d --build
 ```

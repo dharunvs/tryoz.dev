@@ -7,3 +7,7 @@ dist/
 .env
 web/node_modules/
 web/dist/
+# local-only artefacts
+screens/
+chrome-profile/
+linear-codex-new.sh

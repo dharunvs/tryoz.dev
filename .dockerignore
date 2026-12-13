@@ -12,3 +12,6 @@ tests
 eval/reports
 web/node_modules
 web/dist
+screens
+chrome-profile
+.claude

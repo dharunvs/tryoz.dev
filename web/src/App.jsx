@@ -6,6 +6,8 @@ const pageLoaders = {
   contact: () => import('./pages/Contact'),
   privacy: () => import('./pages/Policy'),
   terms: () => import('./pages/TermsOfService'),
+  playground: () => import('./pages/Playground'),
+  notfound: () => import('./pages/NotFound'),
 };
 
 const pages = Object.fromEntries(
@@ -23,6 +25,7 @@ const pagesByPath = {
   '/privacy-policy.html': 'privacy',
   '/terms-of-service': 'terms',
   '/terms-of-service.html': 'terms',
+  '/playground': 'playground',
 };
 
 const transitionTimings = {
@@ -48,9 +51,7 @@ function getPageFromPathname(pathname) {
 
 function getPageContext() {
   const pageFromPath = getPageFromPathname(window.location.pathname);
-  if (pageFromPath) return pageFromPath;
-
-  return document.body?.dataset.page || 'index';
+  return pageFromPath || 'notfound';
 }
 
 function getUrlPath(url) {
@@ -211,6 +212,8 @@ export default function App() {
       contact: 'Contact — Oz',
       privacy: 'Privacy Policy — Oz',
       terms: 'Terms of Service — Oz',
+      playground: 'Playground — Oz',
+      notfound: 'Page not found — Oz',
     };
 
     document.title = titles[page] ?? titles.index;

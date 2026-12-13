@@ -1,6 +1,6 @@
 export const TRYOZ_BASE_URL = 'https://tryoz.dev/';
 export const TRYOZ_MCP_URL = `${TRYOZ_BASE_URL}mcp/`;
-export const TRYOZ_GITHUB_URL = 'https://github.com/dharunvs/tryoz';
+export const TRYOZ_GITHUB_URL = 'https://github.com/dharunvs/tryoz.dev';
 
 export const DOC_DEFAULT_SECTION = 'overview';
 

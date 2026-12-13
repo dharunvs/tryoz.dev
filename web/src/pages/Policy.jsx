@@ -8,7 +8,7 @@ export default function PrivacyPolicyPage() {
         <div className="site-shell narrow">
           <p className="eyebrow">Privacy Policy</p>
           <h1>Privacy Policy</h1>
-          <p>Last updated: May 1, 2026</p>
+          <p>Last updated: December 8, 2026</p>
         </div>
       </section>
       <section className="legal-section">

@@ -6,7 +6,9 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.search import libraries_router
 from app.api.search import router as search_router
@@ -26,7 +28,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="TryOZ",
+    title="Oz",
     version="0.2.0",
     lifespan=lifespan,
     # /docs belongs to the product site; the API reference lives under /api.
@@ -38,7 +40,7 @@ app = FastAPI(
 # The marketing site (web/) is a Vite single-page app: one index.html renders
 # every page from the URL path. It is built into web/dist.
 WEB_DIST = Path("web/dist")
-SITE_PAGES = ("/", "/docs", "/contact", "/privacy-policy", "/terms-of-service")
+SITE_PAGES = ("/", "/docs", "/contact", "/privacy-policy", "/terms-of-service", "/playground")
 PLAYGROUND = "app/static/search-playground.html"
 
 
@@ -65,6 +67,16 @@ def _site_index() -> FileResponse:
     return FileResponse(index if index.is_file() else PLAYGROUND)
 
 
+@app.exception_handler(StarletteHTTPException)
+async def html_not_found(request: Request, exc: StarletteHTTPException):
+    # Browsers get the site's own 404 page; API clients keep the JSON error.
+    index = WEB_DIST / "index.html"
+    wants_html = "text/html" in request.headers.get("accept", "")
+    if exc.status_code == 404 and request.method == "GET" and wants_html and index.is_file():
+        return FileResponse(index, status_code=404)
+    return await http_exception_handler(request, exc)
+
+
 for _path in SITE_PAGES:
     app.add_api_route(_path, _site_index, include_in_schema=False)
 
@@ -77,11 +89,6 @@ def docs_section(section: str) -> FileResponse:
             raise HTTPException(status_code=404)
         return FileResponse(markdown, media_type="text/markdown; charset=utf-8")
     return _site_index()
-
-
-@app.get("/playground", include_in_schema=False)
-def playground_page() -> FileResponse:
-    return FileResponse(PLAYGROUND)
 
 
 @app.get("/admin", include_in_schema=False)

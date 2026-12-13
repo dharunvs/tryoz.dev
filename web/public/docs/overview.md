@@ -2,7 +2,7 @@
 
 Oz serves library documentation pinned to exact versions, so coding agents write code against the API you actually use instead of the one they remember from training. Docs are indexed per version from the library's Git repository, retrieved with hybrid search plus a cross-encoder reranker, and served over MCP.
 
-Source: https://github.com/dharunvs/tryoz
+Source: https://github.com/dharunvs/tryoz.dev
 
 ## Core concepts
 

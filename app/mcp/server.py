@@ -30,7 +30,7 @@ from app.schemas.search import SearchResult
 
 MAX_RESULTS = 10
 INSTRUCTIONS = (
-    "TryOZ serves documentation pinned to exact library versions. Call list_libraries "
+    "Oz serves documentation pinned to exact library versions. Call list_libraries "
     "to see what is indexed, then search_docs with the library and the version the "
     "project actually uses (from its lockfile or requirements). Cite the returned "
     "source URLs when you rely on a passage."

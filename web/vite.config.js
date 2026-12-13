@@ -15,7 +15,6 @@ export default defineConfig({
       '/libraries': backend,
       '/mcp': backend,
       '/api': backend,
-      '/playground': backend,
     },
   },
   build: { outDir: 'dist', emptyOutDir: true },

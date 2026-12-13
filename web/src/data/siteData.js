@@ -1,6 +1,6 @@
 export const docsURL = '/docs';
 export const playgroundURL = '/playground';
-export const githubURL = 'https://github.com/dharunvs/tryoz';
+export const githubURL = 'https://github.com/dharunvs/tryoz.dev';
 export const mcpURL = 'https://tryoz.dev/mcp/';
 
 export const navLinks = [
@@ -39,29 +39,32 @@ export const footerGroups = [
 
 export const featureSteps = [
   {
-    key: 'build',
-    label: 'SETUP',
-    title: 'Run the setup command',
-    description: 'Start Oz from your terminal with one command.',
-    command: 'npx tryoz setup',
-    postDescription: 'Oz checks your environment and prepares the MCP configuration.',
-    image: '/images/tryoz-terminal-feature.webp?v=5',
+    key: 'connect',
+    label: 'CONNECT',
+    title: 'Add Oz to your agent',
+    description: 'One command registers the Oz MCP server with Claude Code.',
+    command: `claude mcp add --transport http oz ${mcpURL}`,
+    postDescription: 'No account and no API key. The server is free and open source.',
+    visual: 'connect',
+    bg: '/images/b15fb12b-0345-4945-80fc-2208e9ca24b3.webp',
   },
   {
-    key: 'deploy',
+    key: 'clients',
     label: 'AGENT',
-    title: 'Choose your coding agent',
+    title: 'Use any MCP client',
     description:
-      'Select the agent or editor you want to connect. Use Oz with Claude, Cursor, Codex, VS Code, or any MCP-ready coding tool.',
-    image: '/images/tryoz-agent-feature.webp?v=6',
+      'Cursor, VS Code, Codex, Windsurf and other MCP clients connect to the same URL. Copy-paste configs for each are in the docs.',
+    visual: 'clients',
+    bg: '/images/b5a98f5a-da1e-4faf-ac12-cbad00235545.webp',
   },
   {
-    key: 'scale',
-    label: 'CONFIRM',
-    title: 'Allow the configuration changes',
+    key: 'ask',
+    label: 'ASK',
+    title: 'Ask about the version you use',
     description:
-      'Review the setup changes and approve them. Oz finishes the MCP setup so your agent can start using updated docs.',
-    image: '/images/tryoz-confirm-feature.webp?v=3',
+      'Your agent calls <code>search_docs</code> with the library and version from your project, and answers from passages that link back to the exact source file.',
+    visual: 'ask',
+    bg: '/images/5def170d-b401-4b3f-abd7-bf137a39928c.webp',
   },
 ];
 
@@ -90,7 +93,7 @@ export const howSteps = [
   {
     number: '01',
     title: 'Connect Oz',
-    description: 'Run npx tryoz setup in your terminal to instantly connect Oz with your favorite AI coding agent.',
+    description: 'Add the Oz MCP server to Claude Code, Cursor, Codex or VS Code with one command or a short config entry.',
   },
   {
     number: '02',
@@ -109,25 +112,25 @@ export const useCases = [
     key: 'index-docs',
     label: 'INDEX',
     title: 'Index docs',
-    description: 'Connect docs, repos, READMEs, and API references as fresh context agents can query.',
+    description: 'Each library version is cloned from its Git repository at a pinned tag and commit, then split into searchable passages.',
   },
   {
     key: 'live-indexing',
     label: 'TRACK',
-    title: 'View live indexing',
-    description: 'Track crawls, parsed pages, ranked snippets, and publish status for each library.',
+    title: 'Watch every sync',
+    description: 'Every index run is logged with its commit, page count and chunk count, so you can see exactly what an agent is reading.',
   },
   {
     key: 'ask-docs',
     label: 'QUERY',
-    title: 'Ask docs by choosing a library',
-    description: 'Return relevant snippets with source paths instead of relying on stale model memory.',
+    title: 'Ask a library at a version',
+    description: 'Pick the library and version, get the passages that answer the question, each with its source path.',
   },
   {
     key: 'mcp-endpoint',
     label: 'CONNECT',
-    title: 'Copy paste mcp for any agent Claude',
-    description: 'Expose the same library context through one endpoint for agent clients like Claude and Cursor.',
+    title: 'One endpoint for every agent',
+    description: 'The same index is served over MCP to Claude Code, Cursor, Codex and any other MCP client.',
   },
 ];
 
@@ -167,24 +170,24 @@ export const faqs = [
 ];
 
 export const privacySections = [
-  ['1. Overview', ['Oz provides documentation context for AI coding agents. This policy explains the basic information we collect and how we use it to run, improve, and protect the service.']],
-  ['2. Information we collect', ['We may collect account details, contact information, billing details, product usage, device data, support messages, and configuration details you choose to provide.']],
-  ['3. Docs and agent context', ['Oz may process documentation sources, project settings, MCP configuration details, prompts, queries, logs, and related metadata so your agent can retrieve useful context.']],
-  ['4. How we use information', ['We use information to provide Oz, manage accounts and plans, process payments, improve reliability, answer support requests, prevent abuse, and understand product performance.']],
-  ['5. How we share information', ['We do not sell your personal information. We may share limited information with service providers, payment processors, hosting providers, analytics tools, or when required by law.']],
-  ['6. Security and retention', ['We use reasonable safeguards to protect data and keep it only as long as needed for the service, support, legal requirements, or the retention period included in your plan.']],
-  ['7. Your choices', ['You can request access, correction, deletion, or export of your information where available. You can also control cookies and account settings through your browser or account tools.']],
-  ['8. Updates', ['We may update this policy as Oz changes. When updates are important, we will make the revised policy available with a new effective date.']],
+  ['1. Who runs Oz', ['Oz (tryoz.dev) is an open-source project run by Dharun Sivakumar. You can reach me at hey.dharunsivakumar@gmail.com with any question about this policy.']],
+  ['2. No accounts, no tracking', ['Oz has no sign-up, no accounts and no payments. The site sets no tracking cookies and loads no analytics or advertising scripts.']],
+  ['3. What reaches the server', ['When you search in the playground or your agent calls the MCP server, the server receives your query, the library and version you chose, and normal request details such as your IP address and browser user agent. These are used only to answer the request.']],
+  ['4. Logs', ['The web server may keep short-lived technical logs (time, path, status code, IP address) to keep the service running and to stop abuse. Logs are not sold, shared for marketing or used to build profiles, and are deleted on a rolling basis.']],
+  ['5. Documentation content', ['The indexed documentation comes from public Git repositories, pinned to a specific tag or commit. Each search result links back to its source. Oz does not index private code.']],
+  ['6. Messages you send', ['If you email me, I use your message and address only to reply. The contact form on this site does not send anything itself; it opens your own email app.']],
+  ['7. Third parties', ['The server is hosted on Amazon Web Services and fonts are served by Google Fonts, which may see your IP address when your browser loads them. No other third party receives data from Oz.']],
+  ['8. Changes', ['If this policy changes, the new version will be posted here with a new date.']],
 ];
 
 export const termsSections = [
-  ['1. Using Oz', ['Oz helps AI coding agents access documentation context through MCP-ready workflows. By using Oz, you agree to use the service responsibly and follow these terms.']],
-  ['2. Accounts', ['You are responsible for your account, API keys, team access, and any activity under your login. Keep your credentials secure and use accurate account information.']],
-  ['3. Plans and billing', ['Oz may offer free, paid, and custom plans. Paid plans require valid billing information, and plan limits such as agent runs, team members, and retention may vary by plan.']],
-  ['4. Acceptable use', ['Do not misuse Oz, attempt unauthorized access, disrupt the service, upload harmful content, bypass limits, or use the service in a way that violates laws or others rights.']],
-  ['5. Agent output', ['Oz provides documentation context, but your AI agent may still make mistakes. You are responsible for reviewing generated code, outputs, and changes before using them.']],
-  ['6. Content and integrations', ['You keep ownership of the content and configuration you provide. Third-party tools, models, editors, and integrations are governed by their own terms and availability.']],
-  ['7. Service changes', ['We may improve, change, pause, or discontinue parts of Oz over time. We aim to keep the service reliable, but we cannot guarantee uninterrupted access.']],
-  ['8. Liability and updates', ['Oz is provided as available. To the extent allowed by law, our liability is limited. We may update these terms as the product evolves and will make the latest version available on the site.']],
+  ['1. The service', ['Oz is a free, open-source documentation search and MCP server for AI coding agents, provided by Dharun Sivakumar. By using tryoz.dev or its MCP endpoint you agree to these terms.']],
+  ['2. Fair use', ['Please use Oz for normal development work. Do not try to overload or attack the service, get around rate limits, scrape it in bulk, or use it to break the law. Access may be limited or blocked for traffic that harms the service for others.']],
+  ['3. Documentation content', ['Search results are passages from third-party open-source documentation and remain under their original licences. Each result links to its source so you can check it and respect that licence.']],
+  ['4. No guarantees', ['Oz is provided as is, without warranties of any kind. Results can be incomplete, out of date or wrong, and your AI agent can still make mistakes. Review generated code before you use it.']],
+  ['5. Availability', ['Oz is a personal project. It may change, pause or stop at any time, and there is no uptime guarantee. You can run your own copy from the GitHub repository.']],
+  ['6. Open-source code', ['The Oz source code is published on GitHub under the licence stated in its repository. These terms cover the hosted service at tryoz.dev, not your own copies.']],
+  ['7. Liability', ['To the extent the law allows, the author is not liable for any loss or damage that comes from using Oz or relying on its results.']],
+  ['8. Changes and contact', ['These terms may be updated; the latest version is always on this page. Questions: hey.dharunsivakumar@gmail.com.']],
 ];
 

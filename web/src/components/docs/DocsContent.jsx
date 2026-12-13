@@ -146,7 +146,7 @@ function Quickstart() {
       <h2 id="self-host">Run your own</h2>
       <p>The full stack — app, Postgres with pgvector, and local models — runs with Docker Compose:</p>
       <CodeBlock>{`git clone ${TRYOZ_GITHUB_URL}
-cd tryoz
+cd tryoz.dev
 docker compose -f docker-compose.prod.yml up -d --build`}</CodeBlock>
       <p>Then index a version as shown on the <a href="/docs/ingest">Ingest</a> page.</p>
     </Section>

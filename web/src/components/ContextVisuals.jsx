@@ -1,4 +1,5 @@
 import React from 'react';
+import { mcpURL } from '../data/siteData';
 
 export function IndexDocsVisual() {
   return (
@@ -122,7 +123,7 @@ export function McpEndpointVisual() {
 
       <div className="frosted-code-snippet">
         <div className="snippet-header">Terminal</div>
-        <code>$ npx tryoz setup</code>
+        <code>$ claude mcp add --transport http oz {mcpURL}</code>
       </div>
 
       <div className="frosted-list">

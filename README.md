@@ -125,7 +125,8 @@ open http://localhost:8000
 ```
 
 `READ_ONLY=true` (the default in the prod compose file) lets visitors search and
-use MCP but blocks them from adding or syncing sources.
+use MCP but blocks them from adding or syncing sources. The compose file also runs
+Caddy for HTTPS; [DEPLOY.md](DEPLOY.md) walks through putting it on a server.
 
 **Local development**
 
@@ -194,3 +195,7 @@ See [`.env.example`](.env.example). The key settings are `EMBEDDING_PROVIDER`
 (`local` or `openai`, where `openai` means any OpenAI-compatible endpoint, including
 Ollama), `EMBEDDING_DIMENSIONS` (set it before the first migration),
 `RERANKER_ENABLED`, `READ_ONLY` and `MCP_ALLOWED_HOSTS`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

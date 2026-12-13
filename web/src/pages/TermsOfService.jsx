@@ -8,7 +8,7 @@ export default function TermsOfServicePage() {
         <div className="site-shell narrow">
           <p className="eyebrow">Terms of Service</p>
           <h1>Terms of Service</h1>
-          <p>Last updated: Apr 26, 2026</p>
+          <p>Last updated: December 8, 2026</p>
         </div>
       </section>
       <section className="legal-section">

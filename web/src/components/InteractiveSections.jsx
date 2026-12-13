@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { benefits, faqs, featureSteps, howSteps, useCases } from '../data/siteData';
 import { SectionHeading } from './Layout';
 import { DeveloperFriendlyVisual, DocsIndexedVisual, AlwaysUpdatedVisual } from './BenefitVisuals';
+import { AskVisual, ClientsVisual, ConnectVisual } from './QuickStartVisuals';
 import { IndexDocsVisual, AskDocsVisual, LiveIndexingVisual, McpEndpointVisual } from './ContextVisuals';
 
 function repeated(items, times = 3) {
@@ -143,7 +144,7 @@ export function FeatureShowcase() {
         align="left"
         eyebrow="QUICKSTART"
         title="Install Oz in minutes"
-        text={<>Run one command, choose your coding agent, <br/> and let Oz configure MCP for you.</>}
+        text={<>One command connects your agent. <br/> Then it looks up docs for the versions you actually use.</>}
       />
       </div>
       <div className="site-shell feature-grid">
@@ -185,8 +186,10 @@ export function FeatureShowcase() {
                 {step.command && <CopyCommandBlock command={step.command} />}
                 {step.postDescription && <p dangerouslySetInnerHTML={{ __html: step.postDescription }} />}
               </div>
-              <div className={step.key === 'monitor' ? 'feature-panel-media feature-panel-media-monitor' : 'feature-panel-media'}>
-                <img src={step.image} alt={`${step.title} interface`} />
+              <div className="feature-panel-media qs-media" style={{ backgroundImage: `url('${step.bg}')` }}>
+                {step.visual === 'connect' && <ConnectVisual />}
+                {step.visual === 'clients' && <ClientsVisual />}
+                {step.visual === 'ask' && <AskVisual />}
               </div>
             </article>
           ))}

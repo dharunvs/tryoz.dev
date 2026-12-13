@@ -1,4 +1,4 @@
-# Production stack: app + pgvector. Put a TLS proxy (Caddy, nginx) in front.
+# Production stack: Caddy (HTTPS) + app + pgvector. See DEPLOY.md.
 #   docker compose -f docker-compose.prod.yml up -d --build
 services:
   postgres:
@@ -32,5 +32,23 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
 
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:

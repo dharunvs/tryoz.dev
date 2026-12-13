@@ -1,2 +1,2 @@
-"""TryOZ application package."""
+"""Oz application package."""
 

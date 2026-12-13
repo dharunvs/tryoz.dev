@@ -1,5 +1,4 @@
 import { footerGroups, githubURL, mcpURL, navLinks } from '../data/siteData';
-import { ParticleLogo } from './ParticleLogo';
 
 export function Logo() {
   return (
@@ -79,9 +78,6 @@ export function Footer({ cta = true }) {
 
         <div className="copyright">© 2026 Oz. All rights reserved.</div>
       </div>
-      <a className="site-shell footer-huge-logo-wrapper" href="https://hiringbae.com" aria-label="Visit hiringbae.com">
-        <ParticleLogo />
-      </a>
     </footer>
   );
 }
